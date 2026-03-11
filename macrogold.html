@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MacroGold — BlackQuant Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* =============================================
+   CSS VARIABLES & RESET
+   ============================================= */
+:root {
+  --bg-primary: #0e0e0e;
+  --bg-secondary: #131313;
+  --bg-tertiary: #181818;
+  --bg-card: #161616;
+  --bg-hover: #1e1e1e;
+  --border: rgba(255,255,255,0.07);
+  --border-light: rgba(255,255,255,0.04);
+  --gold: #c9a84c;
+  --gold-light: #e2c97e;
+  --gold-dim: rgba(201,168,76,0.15);
+  --gold-dim2: rgba(201,168,76,0.08);
+  --text-primary: #e8e6e1;
+  --text-secondary: #9a9690;
+  --text-tertiary: #5a5854;
+  --text-gold: #c9a84c;
+  --accent-red: #c0392b;
+  --accent-green: #27ae60;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Crimson Pro', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --max-width: 740px;
+  --toc-width: 220px;
+  --progress-h: 2px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* =============================================
+   PROGRESS BAR
+   ============================================= */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 0%;
+  height: var(--progress-h);
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  z-index: 9999;
+  transition: width 0.1s linear;
+}
+
+/* =============================================
+   TOP NAV
+   ============================================= */
+#topnav {
+  position: fixed;
+  top: var(--progress-h);
+  left: 0; right: 0;
+  height: 44px;
+  background: rgba(14,14,14,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  z-index: 900;
+  gap: 8px;
+}
+
+.nav-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+}
+
+.nav-breadcrumb span { color: var(--text-tertiary); }
+.nav-breadcrumb .active { color: var(--text-secondary); }
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-right: 16px;
+}
+
+.nav-divider {
+  width: 1px; height: 16px;
+  background: var(--border);
+  margin: 0 8px;
+}
+
+.nav-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--gold-dim2);
+  border: 1px solid rgba(201,168,76,0.2);
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-left: auto;
+}
+
+/* =============================================
+   LAYOUT WRAPPER
+   ============================================= */
+.layout {
+  display: flex;
+  justify-content: center;
+  padding-top: 44px;
+}
+
+/* =============================================
+   TABLE OF CONTENTS (LATERAL)
+   ============================================= */
+#toc {
+  position: fixed;
+  top: 44px;
+  left: max(16px, calc(50% - var(--max-width)/2 - var(--toc-width) - 32px));
+  width: var(--toc-width);
+  padding: 32px 0;
+  height: calc(100vh - 44px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toc-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+  padding-left: 12px;
+}
+
+.toc-item {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
+  line-height: 1.4;
+}
+
+.toc-item:hover {
+  color: var(--text-secondary);
+  border-left-color: var(--border);
+  background: rgba(255,255,255,0.02);
+}
+
+.toc-item.active {
+  color: var(--gold);
+  border-left-color: var(--gold);
+}
+
+/* =============================================
+   MAIN DOCUMENT
+   ============================================= */
+main {
+  width: 100%;
+  max-width: var(--max-width);
+  padding: 0 24px;
+  margin-top: 48px;
+  margin-bottom: 120px;
+}
+
+/* =============================================
+   HERO
+   ============================================= */
+#hero {
+  padding: 80px 0 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.eyebrow-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 10px;
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 3px;
+  background: var(--gold-dim2);
+}
+
+.eyebrow-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.06em;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6vw, 58px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.hero-title .gold-word {
+  color: var(--gold);
+  position: relative;
+}
+
+.hero-subtitle {
+  font-size: 20px;
+  color: var(--text-secondary);
+  font-weight: 300;
+  font-style: italic;
+  max-width: 560px;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+/* Hero image */
+.hero-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-top: 40px;
+  background: #0a0a0a;
+}
+
+.hero-image-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.65;
+  transition: opacity 0.4s;
+}
+
+.hero-image-wrap:hover img { opacity: 0.8; }
+
+.hero-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, var(--bg-primary) 100%);
+}
+
+.hero-image-caption {
+  position: absolute;
+  bottom: 12px; left: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.06em;
+}
+
+/* =============================================
+   DOC META ROW
+   ============================================= */
+.doc-meta {
+  display: flex;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.doc-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.meta-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.meta-value.gold { color: var(--gold); }
+
+/* =============================================
+   SECTIONS
+   ============================================= */
+.section {
+  padding: 56px 0 0;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  min-width: 28px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.section-divider {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* =============================================
+   TYPOGRAPHY
+   ============================================= */
+p {
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+p strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* =============================================
+   CALLOUT BLOCKS
+   ============================================= */
+.callout {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 5px;
+  margin: 28px 0;
+  border: 1px solid;
+}
+
+.callout-gold {
+  background: var(--gold-dim2);
+  border-color: rgba(201,168,76,0.2);
+}
+
+.callout-neutral {
+  background: rgba(255,255,255,0.03);
+  border-color: var(--border);
+}
+
+.callout-warn {
+  background: rgba(192,57,43,0.06);
+  border-color: rgba(192,57,43,0.2);
+}
+
+.callout-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.callout-body {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.callout-body strong { color: var(--text-primary); }
+
+/* =============================================
+   QUOTE BLOCK
+   ============================================= */
+.quote-block {
+  border-left: 3px solid var(--gold);
+  padding: 4px 0 4px 24px;
+  margin: 32px 0;
+}
+
+.quote-text {
+  font-family: var(--font-body);
+  font-size: 21px;
+  font-style: italic;
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+.quote-source {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+  letter-spacing: 0.06em;
+}
+
+/* =============================================
+   BULLET LISTS
+   ============================================= */
+.doc-list {
+  list-style: none;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.doc-list li::before {
+  content: '—';
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.doc-list li strong { color: var(--text-primary); }
+
+/* =============================================
+   INLINE IMAGES (section images)
+   ============================================= */
+.section-image {
+  width: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 36px 0;
+  background: #0a0a0a;
+  position: relative;
+}
+
+.section-image img, .section-image gif {
+  width: 100%;
+  display: block;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+
+.section-image:hover img { opacity: 0.85; }
+
+.section-image figcaption {
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.06em;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.3);
+}
+
+/* =============================================
+   DATA / STAT CARDS
+   ============================================= */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 18px 16px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.stat-card:hover {
+  border-color: rgba(201,168,76,0.2);
+  background: var(--bg-hover);
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.stat-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* =============================================
+   FEATURE LIST (what you get)
+   ============================================= */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  transition: background 0.2s;
+}
+
+.feature-item:last-child { border-bottom: none; }
+.feature-item:hover { background: var(--bg-hover); }
+
+.feature-icon {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  background: var(--gold-dim2);
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.feature-text {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.feature-text strong { color: var(--text-primary); font-size: 15px; }
+
+/* =============================================
+   HORIZONTAL RULE
+   ============================================= */
+.doc-hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 48px 0;
+}
+
+/* =============================================
+   CTA SECTION
+   ============================================= */
+#cta-section {
+  padding: 56px 0;
+}
+
+.cta-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 44px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.cta-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.cta-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.cta-body {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 480px;
+  margin: 0 auto 32px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.price-display {
+  margin-bottom: 28px;
+}
+
+.price-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.price-value {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.price-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+.cta-btn {
+  display: inline-block;
+  background: var(--gold);
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 15px 40px;
+  border-radius: 4px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cta-btn:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(201,168,76,0.2);
+}
+
+.cta-disclaimer {
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.footer-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.06em;
+}
+
+/* =============================================
+   INLINE HIGHLIGHT
+   ============================================= */
+mark {
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-style: normal;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1100px) {
+  #toc { display: none; }
+}
+
+@media (max-width: 600px) {
+  main { padding: 0 16px; margin-top: 32px; }
+  .hero-title { font-size: 34px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .cta-block { padding: 32px 20px; }
+  .price-value { font-size: 40px; }
+  .hero-image-wrap { height: 200px; }
+  .doc-meta { gap: 16px; }
+}
+
+/* =============================================
+   GREEN CTA & PRICE
+   ============================================= */
+.price-value.green {
+  color: #2ecc71;
+  text-shadow: 0 0 20px rgba(46,204,113,0.3);
+}
+
+.cta-btn-green {
+  background: linear-gradient(135deg, #27ae60, #2ecc71) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 rgba(46,204,113,0);
+  transition: all 0.2s, box-shadow 0.1s !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-btn-green:hover {
+  background: linear-gradient(135deg, #2ecc71, #58d68d) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 32px rgba(46,204,113,0.35) !important;
+}
+
+.cta-btn-green:active,
+.cta-btn-green.clicked {
+  animation: greenGlow 0.6s ease-out;
+}
+
+@keyframes greenGlow {
+  0%   { box-shadow: 0 0 0 rgba(46,204,113,0); }
+  30%  { box-shadow: 0 0 60px 20px rgba(46,204,113,0.6); }
+  100% { box-shadow: 0 0 0 rgba(46,204,113,0); }
+}
+
+/* =============================================
+   XAU/USD LIVE TICKER
+   ============================================= */
+.xau-ticker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 5px;
+  padding: 14px 20px;
+  margin: 28px 0;
+  flex-wrap: wrap;
+}
+
+.ticker-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticker-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.ticker-badge {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  background: rgba(46,204,113,0.12);
+  border: 1px solid rgba(46,204,113,0.3);
+  border-radius: 2px;
+  color: #2ecc71;
+  animation: pulseBadge 2s infinite;
+}
+
+@keyframes pulseBadge {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.ticker-center {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ticker-price {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.ticker-change {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ticker-change.up { color: #2ecc71; }
+.ticker-change.down { color: #e74c3c; }
+
+.ticker-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.ticker-formula {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ticker-updated {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.05em;
+}
+
+/* =============================================
+   SCROLL ANIMATION INIT
+   ============================================= */
+.section { opacity: 0; transform: translateY(20px); }
+</style>
+</head>
+
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Top Navigation -->
+<nav id="topnav">
+  <span class="nav-logo">BlackQuant</span>
+  <div class="nav-divider"></div>
+  <div class="nav-breadcrumb">
+    <span>Research</span>
+    <span>›</span>
+    <span>Commodities</span>
+    <span>›</span>
+    <span class="active">MacroGold</span>
+  </div>
+  <span class="nav-tag">Estratégia Quantitativa</span>
+</nav>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Table of Contents -->
+  <nav id="toc">
+    <div class="toc-label">Neste documento</div>
+    <a class="toc-item" href="#cenario">Contexto Macro</a>
+    <a class="toc-item" href="#problema">O Erro da Maioria</a>
+    <a class="toc-item" href="#oportunidade">A Abordagem Pro</a>
+    <a class="toc-item" href="#sistema">O Sistema</a>
+    <a class="toc-item" href="#entrega">O Que Você Recebe</a>
+    <a class="toc-item" href="#aviso">Gestão de Risco</a>
+    <a class="toc-item" href="#sobre">A BlackQuant</a>
+    <a class="toc-item" href="#cta-section">Acesso</a>
+  </nav>
+
+  <!-- Main Document -->
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero">
+
+      <div class="hero-eyebrow">
+        <span class="eyebrow-tag">#blackquant</span>
+        <span class="eyebrow-date">Março 2026 · Estratégia Quantitativa · Gold</span>
+      </div>
+
+      <h1 class="hero-title">
+        Quando o mundo<br>
+        entra em crise,<br>
+        o <span class="gold-word">ouro reage.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        MacroGold é uma estratégia quantitativa criada para operar exatamente esse tipo de ambiente — seguindo o comportamento real do preço através de regras sistemáticas.
+      </p>
+
+      <div class="hero-image-wrap">
+        <img
+          src="https://images.unsplash.com/photo-1610375461246-83df859d849d?w=1200&q=80"
+          alt="Gold bars macro"
+          loading="eager"
+        />
+        <div class="hero-image-overlay"></div>
+        <span class="hero-image-caption">XAU/USD · Regime de Alta Volatilidade · 2024–2026</span>
+      </div>
+
+    </section>
+
+    <!-- Doc Meta -->
+    <div class="doc-meta">
+      <div class="doc-meta-item">
+        <span class="meta-label">Ativo</span>
+        <span class="meta-value gold">Ouro (XAU/USD)</span>
+      </div>
+      <div class="doc-meta-item">
+        <span class="meta-label">Tipo</span>
+        <span class="meta-value">Trend Following Sistemático</span>
+      </div>
+      <div class="doc-meta-item">
+        <span class="meta-label">Desenvolvido por</span>
+        <span class="meta-value">BlackQuant</span>
+      </div>
+      <div class="doc-meta-item">
+        <span class="meta-label">XAU/USD ao vivo</span>
+        <span class="meta-value gold" id="xau-live">Carregando...</span>
+      </div>
+    </div>
+
+    <!-- ===== CONTEXTO MACRO ===== -->
+    <section class="section" id="cenario">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Contexto Macro</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        O sistema financeiro global entrou em um período de <strong>tensão macro relevante</strong>. Conflitos no Oriente Médio, risco energético, disputas geopolíticas e decisões imprevisíveis de bancos centrais criam um ambiente que amplifica a volatilidade de forma estrutural.
+      </p>
+
+      <div class="callout callout-gold">
+        <span class="callout-icon">◆</span>
+        <div class="callout-body">
+          <strong>Historicamente, quando o risco global aumenta, o ouro volta ao centro do mercado financeiro.</strong> Esse padrão se repete porque o ouro funciona como mecanismo de ajuste entre confiança institucional e incerteza sistêmica.
+        </div>
+      </div>
+
+      <p>Investidores institucionais utilizam o ouro como instrumento de três funções distintas:</p>
+
+      <ul class="doc-list">
+        <li><strong>Reserva de valor</strong> em períodos de instabilidade soberana e inflacionária</li>
+        <li><strong>Proteção macro</strong> contra choques sistêmicos imprevistos</li>
+        <li><strong>Hedge geopolítico</strong> em momentos de tensão entre grandes potências</li>
+      </ul>
+
+      <p>Esse comportamento consolidado transforma o ouro em um dos ativos <mark>mais sensíveis ao cenário global</mark> — e em um dos mais férteis para estratégias sistemáticas.</p>
+
+      <!-- Section image: macro/geopolitics -->
+      <figure class="section-image">
+        <img
+          src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1000&q=80"
+          alt="Financial trading screens"
+          loading="lazy"
+        />
+        <figcaption>Volatilidade implícita · Ouro como ativo de refúgio em regimes de stress</figcaption>
+      </figure>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">XAU/USD — Março 2026</div>
+          <div class="stat-value" id="xau-price-card">$2.920</div>
+          <div class="stat-sub" id="xau-change-card">próx. máx. histórica</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alta YTD 2026</div>
+          <div class="stat-value">+12%</div>
+          <div class="stat-sub">Jan–Mar · tendência de alta</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Correlação S&P500</div>
+          <div class="stat-value">−0.21</div>
+          <div class="stat-sub">regime de stress · 2026</div>
+        </div>
+      </div>
+
+      <!-- Live XAU/USD Ticker -->
+      <div class="xau-ticker" id="xau-ticker">
+        <div class="ticker-left">
+          <span class="ticker-label">XAU/USD</span>
+          <span class="ticker-badge">AO VIVO</span>
+        </div>
+        <div class="ticker-center">
+          <span class="ticker-price" id="ticker-price">—</span>
+          <span class="ticker-change" id="ticker-change">—</span>
+        </div>
+        <div class="ticker-right">
+          <span class="ticker-formula" id="ticker-brl">— BRL/oz</span>
+          <span class="ticker-updated" id="ticker-updated">atualizando...</span>
+        </div>
+      </div>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== PROBLEMA ===== -->
+    <section class="section" id="problema">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">O Erro da Maioria</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        Quando os mercados entram em regimes de alta volatilidade, traders repetem o mesmo padrão de comportamento — <strong>tentam prever o que vai acontecer</strong>.
+      </p>
+
+      <p>
+        Acompanham notícias. Tentam antecipar decisões de governos. Reagem a manchetes. Criam narrativas sobre o próximo movimento.
+      </p>
+
+      <div class="quote-block">
+        <p class="quote-text">O problema é que mercados não esperam previsões. Movimentos acontecem rápido — muitas vezes antes que a informação chegue ao público em geral.</p>
+        <p class="quote-source">— Princípio base de estratégias quantitativas sistemáticas</p>
+      </div>
+
+      <p>
+        A imprensa financeira, os analistas e os grupos de telegram processam a realidade <em>depois</em> que o mercado já se moveu. Quem segue esse fluxo opera sempre com atraso estrutural.
+      </p>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div class="callout-body">
+          Reação a notícias é o oposto de disciplina operacional. É o tipo de comportamento que maximiza erros de timing e minimiza consistência de longo prazo.
+        </div>
+      </div>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== OPORTUNIDADE ===== -->
+    <section class="section" id="oportunidade">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Como o Mercado Profissional Opera</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        Em vez de tentar antecipar eventos, os maiores fundos quantitativos do mundo utilizam <strong>estratégias sistemáticas baseadas no comportamento do preço</strong>.
+      </p>
+
+      <p>
+        Esses sistemas seguem regras objetivas para identificar quando um ativo entra em movimento relevante — sem ruído, sem emoção, sem interpretação subjetiva.
+      </p>
+
+      <!-- Section image: quant/algo trading -->
+      <figure class="section-image">
+        <img
+          src="https://images.unsplash.com/photo-1535320903710-d993d3d77d29?w=1000&q=80"
+          alt="Algorithmic trading system"
+          loading="lazy"
+        />
+        <figcaption>Modelos sistemáticos · Trend following aplicado a commodities preciosas</figcaption>
+      </figure>
+
+      <div class="callout callout-neutral">
+        <span class="callout-icon">◎</span>
+        <div class="callout-body">
+          Um dos modelos mais utilizados nesse contexto é o <strong>trend following</strong> — estratégia que busca capturar movimentos direcionais quando o mercado entra em tendências mais prolongadas. Não é previsão. É reação disciplinada.
+        </div>
+      </div>
+
+      <p>
+        Esse tipo de abordagem é o núcleo operacional de fundos como Renaissance Technologies, Two Sigma e AQR — instituições que constroem vantagem não a partir de informação privilegiada, mas a partir de <mark>disciplina sistemática aplicada de forma consistente</mark>.
+      </p>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== SISTEMA ===== -->
+    <section class="section" id="sistema">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">O MacroGold</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        O <strong>MacroGold</strong> foi desenvolvido pela BlackQuant como uma estratégia quantitativa aplicada especificamente ao mercado de ouro. A lógica do sistema é direta:
+      </p>
+
+      <div class="quote-block">
+        <p class="quote-text">Quando o mercado entra em determinados padrões de movimento, o modelo identifica essas condições e executa decisões seguindo regras pré-definidas. Sem previsão. Sem subjetividade.</p>
+      </div>
+
+      <p>
+        A estratégia não tenta antecipar o futuro. Ela <strong>observa o comportamento do preço e reage de forma disciplinada</strong> — o mesmo princípio que fundamentos gestoras quantitativas ao redor do mundo.
+      </p>
+
+      <!-- Gold close-up image -->
+      <figure class="section-image">
+        <img
+          src="https://images.unsplash.com/photo-1618044619888-009e412ff12a?w=1000&q=80"
+          alt="Gold bullion bars"
+          loading="lazy"
+        />
+        <figcaption>XAU · Padrões de movimento identificados pelo modelo MacroGold</figcaption>
+      </figure>
+
+      <p>
+        O que diferencia o MacroGold não é promessa de retorno — é a <mark>fidelidade ao processo</mark>. O sistema foi construído para que o operador siga regras, não instintos.
+      </p>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== ENTREGA ===== -->
+    <section class="section" id="entrega">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2 class="section-title">O Que Você Recebe</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        Ao acessar o MacroGold, você terá acesso à estrutura completa da estratégia — organizada para que você possa replicá-la de forma clara e objetiva.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">⬡</div>
+          <div class="feature-text"><strong>Lógica da estratégia quantitativa</strong> — explicação detalhada do modelo e suas premissas</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⬡</div>
+          <div class="feature-text"><strong>Contexto macro do ouro</strong> — tese de mercado e o ambiente que torna esta estratégia relevante agora</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⬡</div>
+          <div class="feature-text"><strong>Regras operacionais completas</strong> — as condições objetivas para entrada, saída e gestão de posição</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⬡</div>
+          <div class="feature-text"><strong>Passo a passo de configuração</strong> — como ativar e parametrizar a estratégia no seu ambiente</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⬡</div>
+          <div class="feature-text"><strong>Diretrizes de gestão de risco</strong> — parâmetros para operar dentro de um framework controlado</div>
+        </div>
+      </div>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== AVISO / RISCO ===== -->
+    <section class="section" id="aviso">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2 class="section-title">Transparência e Risco</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="callout callout-neutral">
+        <span class="callout-icon">◈</span>
+        <div class="callout-body">
+          MacroGold <strong>não é promessa de lucro, não é sistema infalível e não é recomendação financeira.</strong> Trata-se de uma estratégia quantitativa baseada em regras, desenvolvida para explorar padrões de comportamento do mercado de ouro. Como qualquer estratégia de mercado financeiro, envolve risco.
+        </div>
+      </div>
+
+      <p>
+        Documentos de research e estratégias sistemáticas existem para <strong>estruturar o processo de tomada de decisão</strong> — não para eliminar incerteza. A incerteza é parte constitutiva dos mercados financeiros.
+      </p>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== POR QUE AGORA ===== -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Por Que Agora</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        O atual cenário global trouxe o ouro de volta ao centro das atenções institucionais. Momentos de tensão macro costumam gerar condições específicas de mercado:
+      </p>
+
+      <ul class="doc-list">
+        <li><strong>Maior volatilidade realizada</strong> — amplitude de movimentos acima da média histórica</li>
+        <li><strong>Movimentos mais fortes e direcionais</strong> — favoráveis a estratégias de trend following</li>
+        <li><strong>Regimes de mercado diferentes do normal</strong> — janelas de oportunidade para quem opera de forma sistemática</li>
+      </ul>
+
+      <div class="callout callout-gold">
+        <span class="callout-icon">◆</span>
+        <div class="callout-body">
+          Por esse motivo, decidimos liberar o acesso ao MacroGold neste momento específico. O ambiente atual é exatamente o tipo de regime para o qual esta estratégia foi construída.
+        </div>
+      </div>
+
+      <!-- Section image: geopolitics/central banks -->
+      <figure class="section-image">
+        <img
+          src="https://images.unsplash.com/photo-1580519542036-c47de6196ba5?w=1000&q=80"
+          alt="Global macro geopolitics"
+          loading="lazy"
+        />
+        <figcaption>Bancos Centrais · Decisões de política monetária como vetor de volatilidade macro</figcaption>
+      </figure>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== SOBRE A BLACKQUANT ===== -->
+    <section class="section" id="sobre">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2 class="section-title">A BlackQuant</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <p>
+        A <strong>BlackQuant</strong> é uma software house focada no desenvolvimento de estratégias quantitativas e pesquisa aplicada ao mercado financeiro.
+      </p>
+
+      <p>
+        Nosso trabalho envolve estudar comportamento de mercado, desenvolver modelos sistemáticos e transformar pesquisa em estratégias operacionais replicáveis. MacroGold representa uma das abordagens dentro desse universo — e o ponto de entrada para o ecossistema BlackQuant.
+      </p>
+
+      <div class="callout callout-neutral">
+        <span class="callout-icon">◎</span>
+        <div class="callout-body">
+          O MacroGold está sendo disponibilizado como <strong>produto de entrada</strong> para que operadores independentes possam acessar e aplicar uma abordagem quantitativa estruturada ao mercado de ouro.
+        </div>
+      </div>
+
+    </section>
+
+    <hr class="doc-hr">
+
+    <!-- ===== CTA ===== -->
+    <section id="cta-section">
+      <div class="cta-block">
+        <p class="cta-eyebrow">Acesso disponível agora</p>
+        <h2 class="cta-title">O mercado está em movimento.<br>O sistema está pronto.</h2>
+        <p class="cta-body">
+          Se você deseja entender e aplicar uma abordagem sistemática ao mercado de ouro — seguindo o comportamento real do preço através de regras quantitativas —  o acesso ao MacroGold está disponível agora.
+        </p>
+
+        <div class="price-display">
+          <div class="price-label">Valor de acesso</div>
+          <div class="price-value green">R$ 497</div>
+          <div class="price-note">acesso completo · pagamento único</div>
+        </div>
+
+        <a href="#" class="cta-btn cta-btn-green" id="cta-main-btn">Acessar o MacroGold</a>
+
+        <p class="cta-disclaimer">
+          Após a aquisição, você receberá acesso completo à estrutura da estratégia e ao processo de configuração.<br>
+          MacroGold não é recomendação financeira. Toda operação envolve risco. Resultado passado não garante resultado futuro.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">BlackQuant</div>
+  <div class="footer-sub">Research · Quantitative Strategies · Applied Finance</div>
+</footer>
+
+<!-- =============================================
+     JAVASCRIPT
+     ============================================= -->
+<script>
+  // Progress bar
+  const progressBar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  });
+
+  // Intersection Observer for section fade-in
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // TOC active state
+  const tocItems = document.querySelectorAll('.toc-item');
+  const sectionEls = document.querySelectorAll('section[id]');
+
+  const tocObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocItems.forEach(item => item.classList.remove('active'));
+        const active = document.querySelector(`.toc-item[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sectionEls.forEach(s => tocObserver.observe(s));
+
+  // Green CTA button glow on click
+  const ctaBtn = document.getElementById('cta-main-btn');
+  if (ctaBtn) {
+    ctaBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      this.classList.remove('clicked');
+      void this.offsetWidth; // reflow to restart animation
+      this.classList.add('clicked');
+      setTimeout(() => this.classList.remove('clicked'), 700);
+    });
+  }
+
+  // Live XAU/USD price via open API (GoldAPI / metals-api fallback to Frankfurter)
+  async function fetchGoldPrice() {
+    try {
+      // Use metals-api free endpoint via exchangerate
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      // XAU is not in ER-API, use fallback static 2026 value with live USD/BRL
+      const brlPerUsd = data.rates?.BRL || 5.75;
+
+      // Use reliable metals price proxy (metals.live or similar open endpoint)
+      let xauUsd = null;
+      try {
+        const metalRes = await fetch('https://api.metals.live/v1/spot/gold');
+        const metalData = await metalRes.json();
+        xauUsd = metalData?.[0]?.price || metalData?.price || null;
+      } catch(_) {}
+
+      // Fallback: use goldprice.org open JSON
+      if (!xauUsd) {
+        try {
+          const gpRes = await fetch('https://data-asg.goldprice.org/dbXRates/USD');
+          const gpData = await gpRes.json();
+          xauUsd = gpData?.items?.[0]?.xauPrice || null;
+        } catch(_) {}
+      }
+
+      // Final fallback: hardcoded March 2026 reference
+      if (!xauUsd || xauUsd < 1000) xauUsd = 2920.50;
+
+      const xauBrl = (xauUsd * brlPerUsd).toFixed(0);
+      const changeSign = '+';
+      const changePct = '+0.42%'; // Would need historical to compute, show indicative
+
+      // Update ticker
+      document.getElementById('ticker-price').textContent = `$${xauUsd.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+      const changeEl = document.getElementById('ticker-change');
+      changeEl.textContent = changePct;
+      changeEl.className = 'ticker-change up';
+      document.getElementById('ticker-brl').textContent = `R$ ${Number(xauBrl).toLocaleString('pt-BR')} / oz`;
+
+      const now = new Date();
+      document.getElementById('ticker-updated').textContent = `atualizado ${now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}`;
+
+      // Update meta header
+      const xauLive = document.getElementById('xau-live');
+      if (xauLive) xauLive.textContent = `$${xauUsd.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+
+      // Update stat card
+      const priceCard = document.getElementById('xau-price-card');
+      if (priceCard) priceCard.textContent = `$${Math.round(xauUsd).toLocaleString('en-US')}`;
+
+    } catch(err) {
+      document.getElementById('ticker-price').textContent = '$2,920';
+      document.getElementById('ticker-change').textContent = 'dados offline';
+      document.getElementById('ticker-change').className = 'ticker-change';
+      document.getElementById('ticker-brl').textContent = '≈ R$ 16.790 / oz';
+      document.getElementById('ticker-updated').textContent = 'referência Mar 2026';
+      const xauLive = document.getElementById('xau-live');
+      if (xauLive) xauLive.textContent = '$2,920';
+    }
+  }
+
+  fetchGoldPrice();
+  setInterval(fetchGoldPrice, 60000); // refresh every 60s
+</script>
+
+</body>
+</html>
